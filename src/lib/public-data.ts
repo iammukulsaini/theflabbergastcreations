@@ -18,6 +18,7 @@ export async function getCategories() {
   cacheLife("max");
 
   return prisma.category.findMany({
+    where: { visibleInMenu: true },
     orderBy: [{ order: "asc" }, { createdAt: "asc" }],
     include: {
       _count: {

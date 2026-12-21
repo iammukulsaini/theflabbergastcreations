@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import {
@@ -9,7 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export default async function AdminDashboardPage() {
+async function DashboardStats() {
   const [projectsCount, categoriesCount, pagesCount, unreadMessagesCount] =
     await Promise.all([
       prisma.project.count(),
@@ -50,6 +51,45 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {stats.map(({ label, value, icon: Icon, href, note }) => (
+        <Link
+          key={label}
+          href={href}
+          className="group block border border-white/10 bg-[#141416] p-6 transition-colors hover:border-[#c69e50]/50"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs uppercase tracking-[0.18em] text-[#a1a4a8]">
+              {label}
+            </span>
+            <Icon className="h-4 w-4 text-[#c69e50]" />
+          </div>
+          <p className="mt-4 font-display text-4xl text-[#f5f3ee]">{value}</p>
+          <div className="mt-2 flex items-center justify-between text-xs text-[#a1a4a8]">
+            <span>{note}</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#c69e50] opacity-0 transition-opacity group-hover:opacity-100" />
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function DashboardStatsSkeleton() {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="h-36 animate-pulse border border-white/10 bg-[#141416] p-6"
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -83,27 +123,9 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, href, note }) => (
-          <Link
-            key={label}
-            href={href}
-            className="group block border border-white/10 bg-[#141416] p-6 transition-colors hover:border-[#c69e50]/50"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.18em] text-[#a1a4a8]">
-                {label}
-              </span>
-              <Icon className="h-4 w-4 text-[#c69e50]" />
-            </div>
-            <p className="mt-4 font-display text-4xl text-[#f5f3ee]">{value}</p>
-            <div className="mt-2 flex items-center justify-between text-xs text-[#a1a4a8]">
-              <span>{note}</span>
-              <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100 text-[#c69e50]" />
-            </div>
-          </Link>
-        ))}
-      </div>
+      <Suspense fallback={<DashboardStatsSkeleton />}>
+        <DashboardStats />
+      </Suspense>
     </div>
   );
 }

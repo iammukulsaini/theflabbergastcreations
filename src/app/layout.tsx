@@ -58,6 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${workSans.variable} ${cormorant.variable} ${abhaya.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[#f7f5f1] text-[#7d7d84] flex flex-col">
