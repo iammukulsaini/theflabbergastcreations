@@ -1,0 +1,210 @@
+// This Prisma schema uses standard types compatible with both SQLite (dev) and PostgreSQL (production).
+// To switch to PostgreSQL, change `provider = "sqlite"` to `provider = "postgresql"` and update DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  coverImage    String    @default("")
+  coverAlt      String    @default("")
+  description   String    @default("")
+  visibleInMenu Boolean   @default(true)
+  order         Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  projects      Project[]
+
+  @@index([order])
+}
+
+model Project {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  categoryId  String
+  category    Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  coverImage  String         @default("")
+  coverAlt    String         @default("")
+  description String         @default("")
+  client      String         @default("")
+  art         String         @default("")
+  tech        String         @default("")
+  projectDate String         @default("")
+  featured    Boolean        @default(false)
+  published   Boolean        @default(true)
+  order       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  images      ProjectImage[]
+
+  @@index([categoryId])
+  @@index([order])
+  @@index([published, featured])
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String   @default("")
+  caption   String   @default("")
+  width     Int?
+  height    Int?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([projectId, order])
+}
+
+model Page {
+  id             String      @id @default(cuid())
+  title          String
+  slug           String      @unique
+  seoTitle       String      @default("")
+  seoDescription String      @default("")
+  showInMenu     Boolean     @default(false)
+  published      Boolean     @default(true)
+  order          Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  blocks         PageBlock[]
+
+  @@index([order])
+}
+
+model PageBlock {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String   // "text" | "image" | "gallery" | "video" | "two-column"
+  data      String   @default("{}") // JSON payload serialized as string for cross-DB compatibility
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, order])
+}
+
+model HeroSlide {
+  id         String   @id @default(cuid())
+  imageUrl   String
+  alt        String   @default("")
+  caption    String   @default("We craft emotional photo projects")
+  subcaption String   @default("Photography Studio")
+  order      Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String   @default("Client")
+  avatarUrl String   @default("")
+  avatarAlt String   @default("")
+  quote     String
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+}
+
+model ClientLogo {
+  id         String   @id @default(cuid())
+  name       String
+  logoUrl    String
+  alt        String   @default("")
+  websiteUrl String   @default("")
+  order      Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([order])
+}
+
+model SiteSetting {
+  id                        String   @id @default("default")
+  siteTitle                 String   @default("The Flabbergast Creations")
+  siteTagline               String   @default("Photography Studio by Vishal Saini")
+  logoUrl                   String   @default("")
+  logoAlt                   String   @default("The Flabbergast Creations")
+  heroCaption               String   @default("We craft emotional photo projects")
+  heroSubcaption            String   @default("Photography Studio")
+  galleryEyebrow            String   @default("our gallery")
+  galleryHeading            String   @default("Emotional photo projects")
+  aboutHeading              String   @default("Vishal Saini")
+  aboutSubheading           String   @default("light, love, legacy")
+  aboutBio                  String   @default("")
+  aboutExtendedBio          String   @default("")
+  aboutPortraitUrl          String   @default("")
+  aboutSecondaryPortraitUrl String   @default("")
+  statsYears                String   @default("80+")
+  statsPeople               String   @default("8080+")
+  skillBarsJson             String   @default("[]")
+  videoTitle                String   @default("Behind the Lens")
+  videoCoverUrl             String   @default("")
+  videoUrl                  String   @default("")
+  address                   String   @default("A-9 Arya Nagar, Murlipura, Jaipur (Rajasthan)")
+  phone                     String   @default("+91-7240190489")
+  email                     String   @default("theflabbergastcreations@gmail.com")
+  googleMapUrl              String   @default("")
+  footerText                String   @default("The Flabbergast Creations. All rights reserved.")
+  facebookUrl               String   @default("")
+  instagramUrl              String   @default("")
+  twitterUrl                String   @default("")
+  youtubeUrl                String   @default("")
+  updatedAt                 DateTime @updatedAt
+}
+
+model MenuItem {
+  id           String   @id @default(cuid())
+  label        String
+  href         String
+  location     String   @default("header") // "header" | "footer" | "both"
+  openInNewTab Boolean  @default(false)
+  order        Int      @default(0)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([location, order])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String   @default("")
+  message   String
+  consent   Boolean  @default(false)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
