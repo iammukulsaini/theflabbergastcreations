@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
         },
       }),
   images: {
+    unoptimized: !process.env.VERCEL,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
